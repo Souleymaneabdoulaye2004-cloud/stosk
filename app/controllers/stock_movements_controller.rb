@@ -1,5 +1,6 @@
-class StockMovementsController < ApplicationController
-  before_action :authenticate_user!
+class StockMovementsController < AuthentificateController
+  layout "application"
+
   before_action :set_stock_movement, only: %i[ show edit update destroy ]
 
   # GET /stock_movements or /stock_movements.json
@@ -17,6 +18,7 @@ class StockMovementsController < ApplicationController
   # GET /stock_movements/new
   def new
     authorize StockMovement
+    @products = Product.all
     @stock_movement = StockMovement.new
   end
 
@@ -28,7 +30,7 @@ class StockMovementsController < ApplicationController
   def create
     authorize StockMovement
     product = Product.find(params[:product_id])
-
+    
     Stock::MovementService.new(
       product: product,
       quantity: params[:quantity],

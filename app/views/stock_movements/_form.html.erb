@@ -1,47 +1,47 @@
 <%= form_with(model: stock_movement, class: "contents") do |form| %>
-  <% if stock_movement.errors.any? %>
-    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
-      <h2><%= pluralize(stock_movement.errors.count, "error") %> prohibited this stock_movement from being saved:</h2>
+  <% field_class = "block w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-sm transition focus:outline-none" %>
+  <% label_class = "block text-sm font-medium text-gray-700" %>
 
-      <ul class="list-disc ml-6">
-        <% stock_movement.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+  <div class="mx-auto w-full max-w-4xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="mb-6 flex items-center justify-between border-b border-gray-100 pb-4">
+      <h2 class="text-lg font-semibold text-gray-800">Mouvement de stock</h2>
     </div>
-  <% end %>
 
-  <div class="my-5">
-    <%= form.label :product_id %>
-    <%= form.text_field :product_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:product_id].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:product_id].any?}] %>
-  </div>
+    <% if stock_movement.errors.any? %>
+      <div id="error_explanation" class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-600">
+        <h2 class="text-sm font-semibold"><%= pluralize(stock_movement.errors.count, "error") %> prohibited this stock_movement from being saved:</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+          <% stock_movement.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
 
-  <div class="my-5">
-    <%= form.label :user_id %>
-    <%= form.text_field :user_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:user_id].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:user_id].any?}] %>
-  </div>
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
+        <%= form.label :product_id, class: label_class %>
+        <%= form.select :product_id, Product.order(:name).pluck(:name, :id), { include_blank: true }, class: [field_class, "mt-2", {"border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100": stock_movement.errors[:product_id].none?, "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100": stock_movement.errors[:product_id].any?}] %>
+      </div>
 
-  <div class="my-5">
-    <%= form.label :movement_type %>
-    <%= form.number_field :movement_type, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:movement_type].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:movement_type].any?}] %>
-  </div>
+      <div>
+        <%= form.label :user_id, class: label_class %>
+        <%= form.text_field :user_id, class: [field_class, "mt-2", {"border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100": stock_movement.errors[:user_id].none?, "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100": stock_movement.errors[:user_id].any?}] %>
+      </div>
 
-  <div class="my-5">
-    <%= form.label :quantity %>
-    <%= form.number_field :quantity, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:quantity].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:quantity].any?}] %>
-  </div>
+      <div>
+        <%= form.label :movement_type, class: label_class %>
+        <%= form.select :movement_type, StockMovement.human_enum_collection(:movement_type), { include_blank: true }, class: [field_class, "mt-2", {"border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100": stock_movement.errors[:movement_type].none?, "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100": stock_movement.errors[:movement_type].any?}] %>
+      </div>
 
-  <div class="my-5">
-    <%= form.label :previous_stock %>
-    <%= form.number_field :previous_stock, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:previous_stock].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:previous_stock].any?}] %>
-  </div>
+      <div>
+        <%= form.label :quantity, class: label_class %>
+        <%= form.number_field :quantity, class: [field_class, "mt-2", {"border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100": stock_movement.errors[:quantity].none?, "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100": stock_movement.errors[:quantity].any?}] %>
+      </div>
+    </div>
 
-  <div class="my-5">
-    <%= form.label :new_stock %>
-    <%= form.number_field :new_stock, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stock_movement.errors[:new_stock].none?, "border-red-400 focus:outline-red-600": stock_movement.errors[:new_stock].any?}] %>
-  </div>
-
-  <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+    <div class="mt-8 flex justify-end">
+      <%= form.submit class: "inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 sm:w-auto" %>
+    </div>
   </div>
 <% end %>

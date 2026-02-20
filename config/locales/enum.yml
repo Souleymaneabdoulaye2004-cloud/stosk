@@ -4,3 +4,7 @@ fr:
       role:
         admin: "Admin"
         user: "User"
+    stock_movement:
+      movement_types:
+        entry: "Entrer"
+        exit: "Sortie"
