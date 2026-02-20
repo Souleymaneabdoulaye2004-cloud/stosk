@@ -1,9 +1,31 @@
-<% content_for :title, "New product" %>
+<% content_for :title, "Nouveau produit" %>
 
-<div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">New product</h1>
+<div class="w-full max-w-3xl mx-auto px-4 py-8">
+  <%# Bouton Retour %>
+  <div class="mb-6">
+    <%= link_to products_path, class: "text-slate-500 hover:text-indigo-600 flex items-center gap-2 text-sm font-medium transition-colors" do %>
+      <i class="fa-solid fa-arrow-left"></i>
+      Retour à l'inventaire
+    <% end %>
+  </div>
 
-  <%= render "form", product: @product %>
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <%# En-tête %>
+    <div class="bg-slate-50 border-b border-slate-200 p-6">
+      <div class="flex items-center gap-4">
+        <div class="h-12 w-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-lg shadow-blue-100">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-2xl text-slate-900">Nouveau Produit</h1>
+          <p class="text-sm text-slate-500">Remplissez les informations pour ajouter une référence.</p>
+        </div>
+      </div>
+    </div>
 
-  <%= link_to "Back to products", products_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+    <%# Formulaire %>
+    <div class="p-8">
+      <%= render "form", product: @product %>
+    </div>
+  </div>
 </div>

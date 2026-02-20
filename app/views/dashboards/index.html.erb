@@ -1,132 +1,171 @@
-<%= content_for :title, "Dashboard" %>
+<% content_for :title, "Dashboard" %>
 
-<div
-  class="h-full bg-slate-100"
-  data-controller="dashboard"
-  data-dashboard-metrics-value="<%= json_escape(@dashboard_data.to_json) %>"
->
+<%# On définit la période par défaut pour l'affichage initial en Ruby %>
+<% current_data = @dashboard_data[:periods]["7"] %>
+
+<div class="h-full bg-slate-100" 
+     data-controller="dashboard" 
+     data-dashboard-metrics-value="<%= json_escape(@dashboard_data.to_json) %>">
+     
   <div class="flex h-full">
-    <aside
-      data-dashboard-target="sidebar"
-      class="w-72 bg-slate-900 text-slate-100 p-4 transition-all duration-300 flex flex-col"
-    >
+    <aside data-dashboard-target="sidebar" class="w-72 bg-slate-900 text-slate-100 p-4 transition-all duration-300 flex flex-col shrink-0">
       <div class="flex items-center justify-between border-b border-slate-700 pb-4">
         <div class="flex items-center gap-3">
           <span class="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center">
-            <i class="fa-solid fa-boxes-stacked"></i>
+            <i class="fa-solid fa-boxes-stacked text-white"></i>
           </span>
           <div data-dashboard-target="brandText">
-            <p class="text-sm text-slate-300">Stock Manager</p>
-            <h1 class="font-semibold">Tableau de bord</h1>
+            <p class="text-xs text-slate-400 uppercase tracking-wider font-bold">Stock Manager</p>
+            <h1 class="font-semibold text-sm">Tableau de bord</h1>
           </div>
         </div>
-        <button
-          type="button"
-          class="h-9 w-9 rounded-md bg-slate-800 hover:bg-slate-700"
-          data-action="dashboard#toggleSidebar"
-          aria-label="Réduire ou agrandir la sidebar"
-        >
-          <i data-dashboard-target="toggleIcon" class="fa-solid fa-angles-left"></i>
+        <button type="button" class="h-8 w-8 rounded-md bg-slate-800 hover:bg-slate-700 flex items-center justify-center" data-action="dashboard#toggleSidebar">
+          <i data-dashboard-target="toggleIcon" class="fa-solid fa-angles-left text-xs"></i>
         </button>
       </div>
 
-      <nav class="mt-6 space-y-2">
-        <a href="<%= dashboard_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 bg-indigo-600/20 text-indigo-300">
-          <i class="fa-solid fa-chart-line w-5"></i>
+      <nav class="mt-6 space-y-1">
+        <%= link_to dashboard_path, class: "flex items-center gap-3 rounded-lg px-3 py-2.5 bg-indigo-600/20 text-indigo-400 font-medium transition-colors" do %>
+          <i class="fa-solid fa-chart-line w-5 text-center"></i>
           <span data-dashboard-target="navLabel">Vue générale</span>
-        </a>
-        <a href="<%= products_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
-          <i class="fa-solid fa-box w-5"></i>
+        <% end %>
+        
+        <%= link_to products_path, class: "flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" do %>
+          <i class="fa-solid fa-box w-5 text-center"></i>
           <span data-dashboard-target="navLabel">Produits</span>
-        </a>
-        <a href="<%= stock_movements_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
-          <i class="fa-solid fa-right-left w-5"></i>
+        <% end %>
+
+        <%= link_to stock_movements_path, class: "flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" do %>
+          <i class="fa-solid fa-right-left w-5 text-center"></i>
           <span data-dashboard-target="navLabel">Mouvements</span>
-        </a>
-        <a href="<%= users_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
-          <i class="fa-solid fa-users w-5"></i>
+        <% end %>
+
+        <%= link_to users_path, class: "flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" do %>
+          <i class="fa-solid fa-users w-5 text-center"></i>
           <span data-dashboard-target="navLabel">Utilisateurs</span>
-        </a>
+        <% end %>
       </nav>
 
-      <div class="mt-auto rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+      <div class="mt-auto rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
         <div class="flex items-start gap-3">
-          <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1"></i>
+          <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-1"></i>
           <div data-dashboard-target="alertText">
-            <p class="text-sm text-amber-300">Produits en alerte</p>
-            <p data-dashboard-target="statLowStock" class="text-xl font-bold">0</p>
+            <p class="text-xs font-bold text-amber-500/80 uppercase">Alertes Stock</p>
+            <p data-dashboard-target="statLowStock" class="text-2xl font-black text-amber-500">
+              <%= current_data[:low_stock_count] %>
+            </p>
           </div>
         </div>
       </div>
     </aside>
 
-    <div data-dashboard-target="main" class="flex-1 transition-all duration-300 flex flex-col min-h-0">
-      <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+    <div data-dashboard-target="main" class="flex-1 flex flex-col min-h-0 transition-all duration-300">
+      <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0 shadow-sm">
         <div>
-          <h2 class="text-xl font-semibold text-slate-900">Dashboard stock</h2>
-          <p class="text-sm text-slate-500">Suivi des statistiques et évolution par date</p>
+          <h2 class="text-lg font-bold text-slate-900">Console d'administration</h2>
+          <p class="text-xs text-slate-500 font-medium">Statistiques en temps réel</p>
         </div>
-        <div class="flex items-center gap-4">
-          <label for="period" class="text-sm text-slate-600">Période</label>
-          <select
-            id="period"
-            data-dashboard-target="period"
-            data-action="change->dashboard#changePeriod"
-            class="rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
-          >
-            <option value="7">7 jours</option>
-            <option value="30" selected>30 jours</option>
-            <option value="90">90 jours</option>
-          </select>
-          <div class="h-10 w-10 rounded-full bg-slate-900 text-white flex items-center justify-center">
-            <i class="fa-solid fa-user"></i>
-          </div>
+
+        <div class="flex items-center gap-6">
+          <% if user_signed_in? %>
+            <div class="flex items-center gap-3 pr-6 border-r border-slate-200">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-900 leading-none"><%= current_user.username %></p>
+                <span class="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600 mt-1 uppercase border border-indigo-100">
+                  <%= current_user.role %>
+                </span>
+              </div>
+              <div class="h-10 w-10 rounded-full bg-slate-900 text-white flex items-center justify-center border-2 border-white shadow-sm">
+                <i class="fa-solid fa-user text-sm"></i>
+              </div>
+            </div>
+
+            <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false },
+                class: "flex items-center gap-2 text-rose-600 hover:text-rose-700 font-bold text-sm transition-colors" do %>
+              <i class="fa-solid fa-power-off"></i>
+              <span class="hidden md:inline">Déconnexion</span>
+            <% end %>
+          <% end %>
         </div>
       </header>
 
-      <main class="flex-1 overflow-y-auto p-6 space-y-6">
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <article class="rounded-xl bg-white border border-slate-200 p-4">
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-slate-500">Produits créés</p>
-              <i class="fa-solid fa-cube text-indigo-600"></i>
+      <main class="flex-1 overflow-y-auto p-8 space-y-8">
+        <section class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="h-10 w-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-cube text-lg"></i>
+              </div>
+              <span class="text-xs font-bold text-slate-400 uppercase">Catalogue</span>
             </div>
-            <p data-dashboard-target="statProducts" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+            <p class="text-sm font-medium text-slate-500">Produits créés</p>
+            <p data-dashboard-target="statProducts" class="text-3xl font-black text-slate-900 mt-1">
+              <%= current_data[:products_count] %>
+            </p>
           </article>
 
-          <article class="rounded-xl bg-white border border-slate-200 p-4">
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-slate-500">Mouvements</p>
-              <i class="fa-solid fa-arrow-right-arrow-left text-blue-600"></i>
+          <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i class="fa-solid fa-arrow-right-arrow-left text-lg"></i>
+              </div>
+              <span class="text-xs font-bold text-slate-400 uppercase">Activité</span>
             </div>
-            <p data-dashboard-target="statMovements" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+            <p class="text-sm font-medium text-slate-500">Mouvements totaux</p>
+            <p data-dashboard-target="statMovements" class="text-3xl font-black text-slate-900 mt-1">
+              <%= current_data[:movements_count] %>
+            </p>
           </article>
 
-          <article class="rounded-xl bg-white border border-slate-200 p-4">
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-slate-500">Entrées</p>
-              <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+          <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="h-10 w-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-arrow-trend-up text-lg"></i>
+              </div>
+              <span class="text-xs font-bold text-emerald-500 uppercase">Flux +</span>
             </div>
-            <p data-dashboard-target="statEntries" class="mt-3 text-3xl font-bold text-emerald-700">0</p>
+            <p class="text-sm font-medium text-slate-500">Total Entrées</p>
+            <p data-dashboard-target="statEntries" class="text-3xl font-black text-emerald-600 mt-1">
+              <%= current_data[:entries_total] %>
+            </p>
           </article>
 
-          <article class="rounded-xl bg-white border border-slate-200 p-4">
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-slate-500">Sorties</p>
-              <i class="fa-solid fa-arrow-trend-down text-rose-600"></i>
+          <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="h-10 w-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i class="fa-solid fa-arrow-trend-down text-lg"></i>
+              </div>
+              <span class="text-xs font-bold text-rose-500 uppercase">Flux -</span>
             </div>
-            <p data-dashboard-target="statExits" class="mt-3 text-3xl font-bold text-rose-700">0</p>
+            <p class="text-sm font-medium text-slate-500">Total Sorties</p>
+            <p data-dashboard-target="statExits" class="text-3xl font-black text-rose-600 mt-1">
+              <%= current_data[:exits_total] %>
+            </p>
           </article>
         </section>
 
-        <section class="rounded-xl bg-white border border-slate-200 p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-slate-900">Évolution du stock par date</h3>
-            <p class="text-sm text-slate-500">Entrées / Sorties</p>
-          </div>
-          <div data-dashboard-target="evolutionList" class="space-y-3"></div>
-        </section>
+        <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+  <div class="flex items-center justify-between mb-6 pb-6 border-b border-slate-100">
+    <div>
+      <h3 class="text-lg font-bold text-slate-900">Analyse de l'inventaire</h3>
+      <p class="text-xs text-slate-500 font-medium">Historique quotidien des entrées et sorties</p>
+    </div>
+  </div>
+
+  <div class="h-64">
+    <%# Cette ligne Ruby génère le graphique toute seule %>
+    <%= line_chart @dashboard_data[:periods]["7"][:chart_data], 
+                   xtitle: "Date", 
+                   ytitle: "Quantité",
+                   curve: true,
+                   points: false,
+                   library: { 
+                     scales: { y: { beginAtZero: true } } 
+                   } %>
+  </div>
+  
+</section>
       </main>
     </div>
   </div>
-</div>
+</div>    

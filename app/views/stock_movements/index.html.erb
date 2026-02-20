@@ -1,29 +1,114 @@
-<% content_for :title, "Stock movements" %>
+<% content_for :title, "Historique des Flux" %>
 
-<div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Stock movements</h1>
-    <%= link_to "New stock movement", new_stock_movement_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-  </div>
-
-  <div id="stock_movements" class="min-w-full divide-y divide-gray-200 space-y-5">
-    <% if @stock_movements.any? %>
-      <% @stock_movements.each do |stock_movement| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render stock_movement %>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", stock_movement, class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "Edit", edit_stock_movement_path(stock_movement), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= button_to "Destroy", stock_movement, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
-          </div>
-        </div>
-      <% end %>
-    <% else %>
-      <p class="text-center my-10">No stock movements found.</p>
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <%# Header %>
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight">Mouvements de Stock</h1>
+      <p class="text-slate-500 font-medium text-sm">Suivi en temps réel des entrées et sorties d'inventaire</p>
+    </div>
+    
+    <%= link_to new_stock_movement_path, class: "inline-flex items-center gap-2 px-5 py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-indigo-600 transition-all shadow-lg shadow-slate-200" do %>
+      <i class="fa-solid fa-plus"></i> Nouveau mouvement
     <% end %>
+  </div>
+<%# Barre de recherche et filtres %>
+<div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm">
+  <%= form_with url: stock_movements_path, method: :get, class: "flex flex-wrap items-end gap-4" do |f| %>
+    <div class="flex-1 min-w-[200px]">
+      <%= f.label :query, "Rechercher un produit", class: "block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1" %>
+      <%= f.text_field :query, value: params[:query], placeholder: "Nom du produit...", 
+          class: "w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500 focus:border-indigo-500" %>
+    </div>
+
+    <div class="w-40">
+      <%= f.label :start_date, "Depuis le", class: "block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1" %>
+      <%= f.date_field :start_date, value: params[:start_date], 
+          class: "w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500 focus:border-indigo-500" %>
+    </div>
+
+    <div class="w-40">
+      <%= f.label :end_date, "Jusqu'au", class: "block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1" %>
+      <%= f.date_field :end_date, value: params[:end_date], 
+          class: "w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500 focus:border-indigo-500" %>
+    </div>
+
+    <div class="flex gap-2">
+      <%= f.submit "Filtrer", class: "px-6 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 cursor-pointer transition-all" %>
+      <%= link_to "Effacer", stock_movements_path, class: "px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all" %>
+    </div>
+  <% end %>
+</div>
+  <%# Tableau de données %>
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50/50 border-b border-slate-100">
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date & Heure</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Produit</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Quantité</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Stock Final</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+          <% if @stock_movements.any? %>
+            <% @stock_movements.each do |m| %>
+              <tr class="hover:bg-slate-50/50 transition-colors group">
+                <td class="px-6 py-4">
+                  <span class="text-sm font-bold text-slate-700"><%= m.created_at.strftime("%d/%m/%Y") %></span>
+                  <span class="block text-[10px] text-slate-400 font-medium"><%= m.created_at.strftime("%H:%M") %></span>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex flex-col">
+                    <span class="text-sm font-black text-slate-900"><%= m.product.name %></span>
+                    <span class="text-[10px] text-indigo-500 font-bold uppercase tracking-tight line-clamp-1"><%= m.product.category rescue "Général" %></span>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <% if m.new_stock > m.previous_stock %>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase border border-emerald-100">
+                      <i class="fa-solid fa-arrow-trend-up"></i> Entrée
+                    </span>
+                  <% else %>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[10px] font-black uppercase border border-rose-100">
+                      <i class="fa-solid fa-arrow-trend-down"></i> Sortie
+                    </span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="text-sm font-black text-slate-700">
+                    <%= (m.new_stock - m.previous_stock).abs %>
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-bold">
+                    <%= m.new_stock %> unités
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <%= link_to m, class: "p-2 text-slate-400 hover:text-indigo-600 transition-colors" do %>
+                      <i class="fa-solid fa-eye"></i>
+                    <% end %>
+                    <%= button_to m, method: :delete, data: { turbo_confirm: "Supprimer ce log ?" }, class: "p-2 text-slate-400 hover:text-rose-600 transition-colors" do %>
+                      <i class="fa-solid fa-trash-can"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" class="px-6 py-12 text-center text-slate-400 italic">
+                Aucun mouvement enregistré pour le moment.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>

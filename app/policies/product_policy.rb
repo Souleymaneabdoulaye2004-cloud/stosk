@@ -9,23 +9,27 @@ class ProductPolicy < ApplicationPolicy
   end
 
   def show?
-    user.present?
+    user.admin?
   end
 
   def create?
-    user.present?
+    user.admin?
   end
 
   def update?
-    user.present?
+    user.admin?
+  end
+
+  def update?
+    user.admin?
   end
 
   def destroy?
-    user.present?
+    user.admin?
   end
 
   def export?
-    user.present?
+    user.admin?
   end
 
   class Scope < ApplicationPolicy::Scope

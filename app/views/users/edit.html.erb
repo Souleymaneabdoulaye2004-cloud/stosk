@@ -1,6 +1,45 @@
-<% content_for :title, "Edit user" %>
+<% content_for :title, "Modifier l'utilisateur" %>
 
-<div class="w-full max-w-4xl mx-auto">
-  <h1 class="font-bold text-3xl mb-6">Modifier l'utilisateur</h1>
-  <%= render "form", user: @user %>
-</div>
+<div class="w-full max-w-4xl mx-auto px-4 py-8">
+  <%# Fil d'Ariane / Retour %>
+  <div class="mb-6">
+    <%= link_to users_path, class: "text-slate-500 hover:text-indigo-600 flex items-center gap-2 text-sm font-medium transition-colors" do %>
+      <i class="fa-solid fa-arrow-left"></i>
+      Retour à la liste
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <%# En-tête de la carte %>
+    <div class="bg-slate-50 border-b border-slate-200 p-6">
+      <div class="flex items-center gap-4">
+        <div class="h-12 w-12 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xl shadow-indigo-200 shadow-lg">
+          <i class="fa-solid fa-user-pen"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-2xl text-slate-900">Modifier l'utilisateur</h1>
+          <p class="text-sm text-slate-500">Mise à jour des informations de <strong><%= @user.username %></strong></p>
+        </div>
+      </div>
+    </div>
+
+    <%# Corps du formulaire %>
+    <div class="p-8">
+      <%= render "form", user: @user %>
+    </div>
+  </div>
+
+  <%# Zone de danger (Optionnel) %>
+  <% if policy(@user).destroy? && @user != current_user %>
+    <div class="mt-8 p-6 border border-rose-100 rounded-2xl bg-rose-50/30 flex items-center justify-between">
+      <div>
+        <h3 class="text-rose-900 font-bold">Zone de danger</h3>
+        <p class="text-rose-600 text-sm">La suppression d'un utilisateur est irréversible.</p>
+      </div>
+      <%= button_to "Supprimer le compte", user_path(@user), 
+          method: :delete, 
+          data: { turbo_confirm: "Êtes-vous sûr de vouloir supprimer cet utilisateur ?" },
+          class: "rounded-lg px-4 py-2 bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 transition-all" %>
+    </div>
+  <% end %>
+  </div>

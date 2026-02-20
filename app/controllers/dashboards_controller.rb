@@ -11,59 +11,84 @@ class DashboardsController < ApplicationController
     {
       periods: {
         "7" => period_metrics(7),
-        "30" => period_metrics(30),
-        "90" => period_metrics(90)
+        "30" => period_metrics(30)
       }
     }
   end
 
   def period_metrics(days)
     period_start = days.days.ago.beginning_of_day
-    period_end = Time.current.end_of_day
+    
+    # Données globales pour les compteurs
+    total_products = Product.count
+    total_movements = StockMovement.count
+    low_stock = Product.where("current_stock <= minimum_stock").count
 
-    products_scope = Product.where(created_at: period_start..period_end)
-    movements = StockMovement.where(created_at: period_start..period_end)
-                           .select(:created_at, :previous_stock, :new_stock)
+    # Calcul de l'évolution pour le graphique
+    movements = StockMovement.where(created_at: period_start..Time.current)
+    daily_data = Hash.new { |h, k| h[k] = { entries: 0, exits: 0 } }
 
-    daily = Hash.new { |hash, key| hash[key] = { entries: 0, exits: 0, movements: 0 } }
-    entries_total = 0
-    exits_total = 0
-
-    movements.each do |movement|
-      day = movement.created_at.to_date
-      delta = movement.new_stock.to_i - movement.previous_stock.to_i
-
-      daily[day][:movements] += 1
-
-      if delta.positive?
-        daily[day][:entries] += delta
-        entries_total += delta
-      elsif delta.negative?
-        exit_quantity = delta.abs
-        daily[day][:exits] += exit_quantity
-        exits_total += exit_quantity
+    movements.each do |m|
+      day = m.created_at.to_date
+      if m.new_stock > m.previous_stock
+        daily_data[day][:entries] += (m.new_stock - m.previous_stock)
+      else
+        daily_data[day][:exits] += (m.previous_stock - m.new_stock)
       end
     end
 
-    date_range = (period_start.to_date..period_end.to_date)
-    evolution = date_range.map do |day|
-      values = daily[day]
-      {
-        date: day.strftime("%d/%m"),
-        entries: values[:entries],
-        exits: values[:exits],
-        movements: values[:movements],
-        balance: values[:entries] - values[:exits]
-      }
+    # Préparation des séries pour Chartkick
+    # CORRECTION : On définit 'evolution' avant de l'utiliser
+    evolution_map = (period_start.to_date..Date.today).map do |date|
+      { date: date, entries: daily_data[date][:entries], exits: daily_data[date][:exits] }
     end
 
     {
-      products_count: products_scope.count,
-      movements_count: movements.size,
-      entries_total: entries_total,
-      exits_total: exits_total,
-      low_stock_count: Product.where("current_stock <= minimum_stock").count,
-      evolution: evolution
+      products_count: total_products,
+      movements_count: total_movements,
+      low_stock_count: low_stock,
+      chart_data: [
+        { name: "Entrées", data: evolution_map.map { |e| [e[:date].strftime("%d/%m"), e[:entries]] }.to_h, color: "#10b981" },
+        { name: "Sorties", data: evolution_map.map { |e| [e[:date].strftime("%d/%m"), e[:exits]] }.to_h, color: "#f43f5e" }
+      ]
     }
   end
+  def period_metrics(days)
+  period_start = days.days.ago.beginning_of_day
+  
+  # Compteurs globaux
+  total_products = Product.count
+  total_movements = StockMovement.count
+  low_stock = Product.where("current_stock <= minimum_stock").count
+
+  # Extraction des mouvements sur la période
+  movements = StockMovement.where(created_at: period_start..Time.current)
+  daily_data = Hash.new { |h, k| h[k] = { entries: 0, exits: 0 } }
+
+  movements.each do |m|
+    day = m.created_at.to_date
+    # On calcule la différence de stock
+    diff = (m.new_stock.to_i - m.previous_stock.to_i).abs
+    if m.new_stock.to_i > m.previous_stock.to_i
+      daily_data[day][:entries] += diff
+    else
+      daily_data[day][:exits] += diff
+    end
+  end
+
+  # Construction de la plage de dates pour ne pas avoir de "trous" dans le graphique
+  evolution_map = (period_start.to_date..Date.today).map do |date|
+    { date: date, entries: daily_data[date][:entries], exits: daily_data[date][:exits] }
+  end
+
+  {
+    products_count: total_products,
+    movements_count: total_movements,
+    low_stock_count: low_stock,
+    chart_data: [
+      { name: "Entrées", data: evolution_map.map { |e| [e[:date].strftime("%d/%m"), e[:entries]] }.to_h, color: "#10b981" },
+      { name: "Sorties", data: evolution_map.map { |e| [e[:date].strftime("%d/%m"), e[:exits]] }.to_h, color: "#f43f5e" }
+    ]
+  }
+end
 end

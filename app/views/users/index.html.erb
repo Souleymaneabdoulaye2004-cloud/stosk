@@ -1,15 +1,46 @@
-<% content_for :title, "Users" %>
+<% content_for :title, "Utilisateurs" %>
 
 <div class="w-full">
+  <%# 1. EN-TÊTE : Profil de l'utilisateur connecté %>
+  <div class="mb-8 p-6 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-4">
+      <div class="h-14 w-14 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xl font-bold shadow-md">
+        <%= current_user.username&.first&.upcase || "U" %>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 leading-tight">Mon Profil : <%= current_user.username %></h3>
+        <p class="text-sm text-slate-500"><%= current_user.email %></p>
+        <div class="mt-1 flex gap-2">
+          <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-700/10 uppercase">
+            <%= current_user.role %>
+          </span>
+          <span class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
+            EN LIGNE
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="flex gap-3">
+      <%= link_to edit_user_registration_path, class: "rounded-md px-3 py-2 border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 flex items-center gap-2" do %>
+        <i class="fa-solid fa-user-gear"></i> Paramètres
+      <% end %>
+    </div>
+  </div>
 
+  <hr class="mb-8 border-gray-200">
+
+  <%# 2. LISTE : Gestion des autres utilisateurs %>
   <div class="flex justify-between items-center mb-5">
-    <h1 class="font-bold text-4xl">Utilisateurs</h1>
+    <h1 class="font-bold text-4xl text-slate-900">Liste des Utilisateurs</h1>
     <% if policy(User).create? %>
-      <%= link_to "Nouvel utilisateur", new_user_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
+      <%= link_to new_user_path, class: "rounded-md px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 font-medium transition-colors" do %>
+        <i class="fa-solid fa-plus"></i> Nouvel utilisateur
+      <% end %>
     <% end %>
   </div>
 
-  <div class="overflow-x-auto rounded-md border border-gray-200">
+  <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-50">
         <tr>
@@ -24,19 +55,30 @@
       <tbody class="divide-y divide-gray-100 bg-white">
         <% if @users.any? %>
           <% @users.each do |user| %>
-            <tr>
-              <td class="px-4 py-3 text-sm text-gray-900"><%= user.username.presence || "-" %></td>
-              <td class="px-4 py-3 text-sm text-gray-900"><%= user.email %></td>
-              <td class="px-4 py-3 text-sm text-gray-900"><%= user.phone.presence || "-" %></td>
-              <td class="px-4 py-3 text-sm text-gray-900"><%= user.role.humanize %></td>
-              <td class="px-4 py-3 text-sm text-gray-600"><%= l(user.created_at, format: :short) %></td>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-4 py-3 text-sm text-gray-900 font-medium"><%= user.username.presence || "-" %></td>
+              <td class="px-4 py-3 text-sm text-gray-600"><%= user.email %></td>
+              <td class="px-4 py-3 text-sm text-gray-600"><%= user.phone.presence || "-" %></td>
+              <td class="px-4 py-3 text-sm">
+                <span class="<%= user.admin? ? 'text-amber-700' : 'text-slate-600' %>">
+                  <%= user.role.humanize %>
+                </span>
+              </td>
+              <%# CORRECTION DE LA LIGNE 32 POUR ÉVITER L'ERREUR ROUGE %>
+              <td class="px-4 py-3 text-sm text-gray-500">
+                <%= user.created_at.strftime("%d/%m/%Y") %>
+              </td>
               <td class="px-4 py-3">
                 <div class="flex justify-end gap-2">
                   <% if policy(user).edit? %>
-                    <%= link_to "Éditer", edit_user_path(user), class: "rounded-md px-3 py-1.5 bg-gray-100 hover:bg-gray-50 text-sm font-medium" %>
+                    <%= link_to edit_user_path(user), class: "p-1.5 text-slate-400 hover:text-indigo-600 transition-colors", title: "Éditer" do %>
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    <% end %>
                   <% end %>
-                  <% if policy(user).destroy? %>
-                    <%= button_to "Supprimer", user_path(user), method: :delete, data: { turbo_confirm: "Confirmer la suppression ?" }, class: "rounded-md px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-sm font-medium cursor-pointer" %>
+                  <% if policy(user).destroy? && user != current_user %>
+                    <%= button_to user_path(user), method: :delete, data: { turbo_confirm: "Confirmer la suppression ?" }, class: "p-1.5 text-slate-400 hover:text-rose-600 transition-colors", title: "Supprimer" do %>
+                      <i class="fa-solid fa-trash-can"></i>
+                    <% end %>
                   <% end %>
                 </div>
               </td>
@@ -44,12 +86,16 @@
           <% end %>
         <% else %>
           <tr>
-            <td colspan="6" class="px-4 py-8 text-center text-gray-500">Aucun utilisateur trouvé.</td>
+            <td colspan="6" class="px-4 py-12 text-center text-gray-500 italic">Aucun utilisateur trouvé.</td>
           </tr>
         <% end %>
       </tbody>
     </table>
 
-    <%== @pagy.series_nav %>
+    <% if @pagy.pages > 1 %>
+      <div class="px-4 py-3 bg-gray-50 border-t border-gray-200">
+        <%== pagy_nav(@pagy) %>
+      </div>
+    <% end %>
   </div>
 </div>
