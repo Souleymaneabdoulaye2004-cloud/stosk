@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  product: one
+  user: one
+  movement_type: 1
+  quantity: 1
+  previous_stock: 1
+  new_stock: 1
+
+two:
+  product: two
+  user: two
+  movement_type: 1
+  quantity: 1
+  previous_stock: 1
+  new_stock: 1

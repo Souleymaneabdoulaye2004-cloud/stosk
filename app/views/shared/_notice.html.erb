@@ -1,0 +1,10 @@
+<% if flash.any? %>
+  <% flash.each do |key, value| %>
+    <div class="max-w-[600px] py-4 px-5 font-bold <%= alert_style(key) %> animated fixed z-50 flex rounded-lg mb-4 text-lg shadow-xl notice">
+      <%= alert_icon(key).html_safe %>
+      <div>
+        <span class="font-medium"><%= value %></span>
+      </div>
+    </div>
+  <% end %>
+<% end %>

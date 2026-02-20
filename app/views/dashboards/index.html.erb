@@ -1,0 +1,132 @@
+<%= content_for :title, "Dashboard" %>
+
+<div
+  class="h-full bg-slate-100"
+  data-controller="dashboard"
+  data-dashboard-metrics-value="<%= json_escape(@dashboard_data.to_json) %>"
+>
+  <div class="flex h-full">
+    <aside
+      data-dashboard-target="sidebar"
+      class="w-72 bg-slate-900 text-slate-100 p-4 transition-all duration-300 flex flex-col"
+    >
+      <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </span>
+          <div data-dashboard-target="brandText">
+            <p class="text-sm text-slate-300">Stock Manager</p>
+            <h1 class="font-semibold">Tableau de bord</h1>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="h-9 w-9 rounded-md bg-slate-800 hover:bg-slate-700"
+          data-action="dashboard#toggleSidebar"
+          aria-label="Réduire ou agrandir la sidebar"
+        >
+          <i data-dashboard-target="toggleIcon" class="fa-solid fa-angles-left"></i>
+        </button>
+      </div>
+
+      <nav class="mt-6 space-y-2">
+        <a href="<%= dashboard_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 bg-indigo-600/20 text-indigo-300">
+          <i class="fa-solid fa-chart-line w-5"></i>
+          <span data-dashboard-target="navLabel">Vue générale</span>
+        </a>
+        <a href="<%= products_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
+          <i class="fa-solid fa-box w-5"></i>
+          <span data-dashboard-target="navLabel">Produits</span>
+        </a>
+        <a href="<%= stock_movements_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
+          <i class="fa-solid fa-right-left w-5"></i>
+          <span data-dashboard-target="navLabel">Mouvements</span>
+        </a>
+        <a href="<%= users_path %>" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-800">
+          <i class="fa-solid fa-users w-5"></i>
+          <span data-dashboard-target="navLabel">Utilisateurs</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1"></i>
+          <div data-dashboard-target="alertText">
+            <p class="text-sm text-amber-300">Produits en alerte</p>
+            <p data-dashboard-target="statLowStock" class="text-xl font-bold">0</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div data-dashboard-target="main" class="flex-1 transition-all duration-300 flex flex-col min-h-0">
+      <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Dashboard stock</h2>
+          <p class="text-sm text-slate-500">Suivi des statistiques et évolution par date</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <label for="period" class="text-sm text-slate-600">Période</label>
+          <select
+            id="period"
+            data-dashboard-target="period"
+            data-action="change->dashboard#changePeriod"
+            class="rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+          >
+            <option value="7">7 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="90">90 jours</option>
+          </select>
+          <div class="h-10 w-10 rounded-full bg-slate-900 text-white flex items-center justify-center">
+            <i class="fa-solid fa-user"></i>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto p-6 space-y-6">
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Produits créés</p>
+              <i class="fa-solid fa-cube text-indigo-600"></i>
+            </div>
+            <p data-dashboard-target="statProducts" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+          </article>
+
+          <article class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Mouvements</p>
+              <i class="fa-solid fa-arrow-right-arrow-left text-blue-600"></i>
+            </div>
+            <p data-dashboard-target="statMovements" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+          </article>
+
+          <article class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Entrées</p>
+              <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+            </div>
+            <p data-dashboard-target="statEntries" class="mt-3 text-3xl font-bold text-emerald-700">0</p>
+          </article>
+
+          <article class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Sorties</p>
+              <i class="fa-solid fa-arrow-trend-down text-rose-600"></i>
+            </div>
+            <p data-dashboard-target="statExits" class="mt-3 text-3xl font-bold text-rose-700">0</p>
+          </article>
+        </section>
+
+        <section class="rounded-xl bg-white border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-slate-900">Évolution du stock par date</h3>
+            <p class="text-sm text-slate-500">Entrées / Sorties</p>
+          </div>
+          <div data-dashboard-target="evolutionList" class="space-y-3"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>

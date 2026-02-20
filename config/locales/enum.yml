@@ -1,0 +1,6 @@
+fr:
+  enum:
+    user:
+      role:
+        admin: "Admin"
+        user: "User"
