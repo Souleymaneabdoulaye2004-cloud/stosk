@@ -17,7 +17,6 @@ Rails.application.routes.draw do
   root "home#index"
   get :dashboard, to: "dashboards#index"
   resources :users
-  resources :products do
-  end
+  resources :products 
   resources :stock_movements
 end

@@ -1,5 +1,6 @@
-class ProductsController < ApplicationController
-  before_action :authenticate_user!
+class ProductsController < AuthentificateController
+  layout "application"
+
   before_action :set_product, only: %i[ show edit update destroy ]
 
   def index

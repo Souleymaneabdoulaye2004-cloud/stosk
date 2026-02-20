@@ -1,6 +1,6 @@
-class DashboardsController < ApplicationController
-  before_action :authenticate_user!
-
+class DashboardsController < AuthentificateController
+  layout "application"
+  
   def index
     @dashboard_data = build_dashboard_data
   end
