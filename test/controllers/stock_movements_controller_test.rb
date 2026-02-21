@@ -17,10 +17,13 @@ class StockMovementsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create stock_movement" do
     assert_difference("StockMovement.count") do
-      post stock_movements_url, params: { stock_movement: { movement_type: @stock_movement.movement_type, new_stock: @stock_movement.new_stock, previous_stock: @stock_movement.previous_stock, product_id: @stock_movement.product_id, quantity: @stock_movement.quantity, user_id: @stock_movement.user_id } }
+      post stock_movements_url, params: { stock_movement: { movement_type: @stock_movement.movement_type,
+                                                          product_id: @stock_movement.product_id,
+                                                          quantity: @stock_movement.quantity,
+                                                          user_id: @stock_movement.user_id } }
     end
 
-    assert_redirected_to stock_movement_url(StockMovement.last)
+    assert_redirected_to stock_movements_url
   end
 
   test "should show stock_movement" do
@@ -34,7 +37,10 @@ class StockMovementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update stock_movement" do
-    patch stock_movement_url(@stock_movement), params: { stock_movement: { movement_type: @stock_movement.movement_type, new_stock: @stock_movement.new_stock, previous_stock: @stock_movement.previous_stock, product_id: @stock_movement.product_id, quantity: @stock_movement.quantity, user_id: @stock_movement.user_id } }
+    patch stock_movement_url(@stock_movement), params: { stock_movement: { movement_type: @stock_movement.movement_type,
+                                                                          product_id: @stock_movement.product_id,
+                                                                          quantity: @stock_movement.quantity,
+                                                                          user_id: @stock_movement.user_id } }
     assert_redirected_to stock_movement_url(@stock_movement)
   end
 

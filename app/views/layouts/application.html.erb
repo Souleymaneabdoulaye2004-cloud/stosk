@@ -20,6 +20,9 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%# For Chartkick graphs, ensure JS is available even if importmap pins are missing %>
+    <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/chartkick@5.2.1/dist/chartkick.min.js", defer: true %>
+    <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js", defer: true %>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   </head>
 

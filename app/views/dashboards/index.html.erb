@@ -1,11 +1,10 @@
 <% content_for :title, "Dashboard" %>
 
-<%# On définit la période par défaut pour l'affichage initial en Ruby %>
-<% current_data = @dashboard_data[:periods]["7"] %>
+<%# On récupère les données calculées pour la période sélectionnée (@period)
+     par le contrôleur. %>
+<% current_data = @dashboard_data %>
 
-<div class="h-full bg-slate-100" 
-     data-controller="dashboard" 
-     data-dashboard-metrics-value="<%= json_escape(@dashboard_data.to_json) %>">
+<div class="h-full bg-slate-100">
      
   <div class="flex h-full">
     <aside data-dashboard-target="sidebar" class="w-72 bg-slate-900 text-slate-100 p-4 transition-all duration-300 flex flex-col shrink-0">
@@ -90,6 +89,13 @@
       </header>
 
       <main class="flex-1 overflow-y-auto p-8 space-y-8">
+        <%# choix de la période sous forme de formulaire qui recharge la page %>
+        <%= form_with url: dashboard_path, method: :get, local: true, class: "flex items-center gap-4 mb-6" do |f| %>
+          <%= f.label :period, "Période :", class: "text-sm font-medium text-slate-700" %>
+          <%= f.select :period, options_for_select([["7 jours", "7"], ["30 jours", "30"]], @period.to_s), {}, class: "rounded-lg border-slate-200" %>
+          <%= f.submit "Appliquer", class: "px-4 py-2 bg-indigo-600 text-white rounded-lg" %>
+        <% end %>
+
         <section class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <article class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-4">
@@ -99,8 +105,8 @@
               <span class="text-xs font-bold text-slate-400 uppercase">Catalogue</span>
             </div>
             <p class="text-sm font-medium text-slate-500">Produits créés</p>
-            <p data-dashboard-target="statProducts" class="text-3xl font-black text-slate-900 mt-1">
-              <%= current_data[:products_count] %>
+            <p class="text-3xl font-black text-slate-900 mt-1">
+              <%= @dashboard_data[:products_count] %>
             </p>
           </article>
 
@@ -112,8 +118,8 @@
               <span class="text-xs font-bold text-slate-400 uppercase">Activité</span>
             </div>
             <p class="text-sm font-medium text-slate-500">Mouvements totaux</p>
-            <p data-dashboard-target="statMovements" class="text-3xl font-black text-slate-900 mt-1">
-              <%= current_data[:movements_count] %>
+            <p class="text-3xl font-black text-slate-900 mt-1">
+              <%= @dashboard_data[:movements_count] %>
             </p>
           </article>
 
@@ -125,8 +131,8 @@
               <span class="text-xs font-bold text-emerald-500 uppercase">Flux +</span>
             </div>
             <p class="text-sm font-medium text-slate-500">Total Entrées</p>
-            <p data-dashboard-target="statEntries" class="text-3xl font-black text-emerald-600 mt-1">
-              <%= current_data[:entries_total] %>
+            <p class="text-3xl font-black text-emerald-600 mt-1">
+              <%= @dashboard_data[:entries_total].to_i %>
             </p>
           </article>
 
@@ -138,8 +144,8 @@
               <span class="text-xs font-bold text-rose-500 uppercase">Flux -</span>
             </div>
             <p class="text-sm font-medium text-slate-500">Total Sorties</p>
-            <p data-dashboard-target="statExits" class="text-3xl font-black text-rose-600 mt-1">
-              <%= current_data[:exits_total] %>
+            <p class="text-3xl font-black text-rose-600 mt-1">
+              <%= @dashboard_data[:exits_total].to_i %>
             </p>
           </article>
         </section>
@@ -153,8 +159,8 @@
   </div>
 
   <div class="h-64">
-    <%# Cette ligne Ruby génère le graphique toute seule %>
-    <%= line_chart @dashboard_data[:periods]["7"][:chart_data], 
+    <%# Chartkick server-rendered, pas de JS supplémentaire requis %>
+    <%= line_chart current_data[:chart_data], 
                    xtitle: "Date", 
                    ytitle: "Quantité",
                    curve: true,
@@ -162,6 +168,34 @@
                    library: { 
                      scales: { y: { beginAtZero: true } } 
                    } %>
+  </div>
+
+  <%# Liste statique des entrées/sorties journalières %>
+  <div class="mt-6">
+    <% if current_data[:evolution].any? %>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-100">
+            <th class="px-4 py-2 text-xs font-semibold text-slate-500">Jour</th>
+            <th class="px-4 py-2 text-xs font-semibold text-slate-500">Entrées</th>
+            <th class="px-4 py-2 text-xs font-semibold text-slate-500">Sorties</th>
+            <th class="px-4 py-2 text-xs font-semibold text-slate-500">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% current_data[:evolution].each do |e| %>
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-2"><%= e[:date] %></td>
+              <td class="px-4 py-2"><%= e[:entries] %></td>
+              <td class="px-4 py-2"><%= e[:exits] %></td>
+              <td class="px-4 py-2"><%= e[:balance] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-sm text-slate-500">Aucune variation enregistrée sur cette période.</p>
+    <% end %>
   </div>
   
 </section>

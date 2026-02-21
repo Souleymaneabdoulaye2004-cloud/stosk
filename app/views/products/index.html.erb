@@ -35,43 +35,36 @@
         <% if @products.any? %>
           <% @products.each do |product| %>
             <tr class="hover:bg-slate-50/50 transition-colors">
+              <%# Colonne 1 : Nom %>
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="font-bold text-slate-900"><%= product.name %></div>
                 <div class="text-xs text-slate-400">ID: #<%= product.id.to_s.rjust(5, '0') %></div>
               </td>
+
+              <%# Colonne 2 : Catégorie %>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-medium uppercase">
-                 <%# Ligne 44 corrigée : affiche 'Général' si pas de catégorie %>
-<td class="px-6 py-4 whitespace-nowrap">
-  <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
-  <td class="px-6 py-4 whitespace-nowrap">
-  <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
-    <%= product.category %>
-  </span>
-</td>
-  </span>
-</td>
-<td class="px-6 py-4 whitespace-nowrap">
-  <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
-    <%= product.category %>
-  </span>
-</td>
-<%# Ligne 55 corrigée : utilise current_stock car c'est le nom dans ton formulaire %>
-<td class="px-6 py-4 whitespace-nowrap text-center">
-  <%# On vérifie si on utilise 'quantity' ou 'current_stock' selon ton modèle %>
-  <% stock_val = product.try(:current_stock) || 0 %>
-  <% threshold = product.try(:minimum_stock) || 5 %>
-  
-  <% status_class = stock_val <= threshold ? "bg-rose-100 text-rose-700 ring-rose-600/20" : "bg-emerald-100 text-emerald-700 ring-emerald-600/20" %>
-  
-  <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ring-1 ring-inset <%= status_class %>">
-    <%= stock_val %>
-  </span>
-</td>
-                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ring-1 ring-inset <%= status_class %>">
-                  <%= product.quantity %>
+                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
+                  <%= product.category %>
                 </span>
               </td>
+
+              <%# Colonne 3 : Prix %>
+              <td class="px-6 py-4 whitespace-nowrap text-slate-600 font-medium">
+                <%= number_to_currency(product.price, unit: "€", format: "%n %u") %>
+              </td>
+
+              <%# Colonne 4 : Stock avec alerte colorée %>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <% stock_val = product.current_stock || 0 %>
+                <% threshold = product.minimum_stock || 0 %>
+                <% status_class = stock_val <= threshold ? "bg-rose-100 text-rose-700 ring-rose-600/20" : "bg-emerald-100 text-emerald-700 ring-emerald-600/20" %>
+                
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ring-1 ring-inset <%= status_class %>">
+                  <%= stock_val %>
+                </span>
+              </td>
+
+              <%# Colonne 5 : Actions %>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex justify-end gap-3">
                   <%= link_to product, title: "Voir détails", class: "text-slate-400 hover:text-blue-600 transition-colors" do %>

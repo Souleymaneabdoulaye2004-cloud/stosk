@@ -7,45 +7,41 @@ class StockMovementsTest < ApplicationSystemTestCase
 
   test "visiting the index" do
     visit stock_movements_url
-    assert_selector "h1", text: "Stock movements"
+    assert_selector "h1", text: "Mouvements de Stock"
   end
 
   test "should create stock movement" do
     visit stock_movements_url
-    click_on "New stock movement"
+    click_on "Nouveau mouvement"
 
-    fill_in "Movement type", with: @stock_movement.movement_type
-    fill_in "New stock", with: @stock_movement.new_stock
-    fill_in "Previous stock", with: @stock_movement.previous_stock
-    fill_in "Product", with: @stock_movement.product_id
-    fill_in "Quantity", with: @stock_movement.quantity
-    fill_in "User", with: @stock_movement.user_id
-    click_on "Create Stock movement"
+    select @stock_movement.product.name, from: "Produit"
+    select @stock_movement.user.username, from: "Responsable"
+    select(@stock_movement.movement_type == "entry" ? "Entrée" : "Sortie"), from: "Type de flux"
+    fill_in "Quantité", with: @stock_movement.quantity
+    click_on "Enregistrer le mouvement"
 
-    assert_text "Stock movement was successfully created"
-    click_on "Back"
+    assert_text "Mouvement enregistré"
+    click_on "Retour à l'historique"
   end
 
   test "should update Stock movement" do
     visit stock_movement_url(@stock_movement)
-    click_on "Edit this stock movement", match: :first
+    click_on "Modifier", match: :first
 
-    fill_in "Movement type", with: @stock_movement.movement_type
-    fill_in "New stock", with: @stock_movement.new_stock
-    fill_in "Previous stock", with: @stock_movement.previous_stock
-    fill_in "Product", with: @stock_movement.product_id
-    fill_in "Quantity", with: @stock_movement.quantity
-    fill_in "User", with: @stock_movement.user_id
-    click_on "Update Stock movement"
+    select @stock_movement.product.name, from: "Produit"
+    select @stock_movement.user.username, from: "Responsable"
+    select(@stock_movement.movement_type == "entry" ? "Entrée" : "Sortie"), from: "Type de flux"
+    fill_in "Quantité", with: @stock_movement.quantity
+    click_on "Enregistrer le mouvement"
 
-    assert_text "Stock movement was successfully updated"
-    click_on "Back"
+    assert_text "Mouvement mis à jour"
+    click_on "Retour à l'historique"
   end
 
   test "should destroy Stock movement" do
     visit stock_movement_url(@stock_movement)
-    accept_confirm { click_on "Destroy this stock movement", match: :first }
+    accept_confirm { click_on "Supprimer", match: :first }
 
-    assert_text "Stock movement was successfully destroyed"
+    assert_text "Mouvement supprimé"
   end
 end
